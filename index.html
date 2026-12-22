@@ -5,39 +5,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Prime Society</title>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{font-family:Arial,sans-serif;background:#f4f4f4;color:#171717}
-header{background:#111;color:white;padding:22px 15px;text-align:center;border-bottom:5px solid #d50000}
-header h1{font-size:28px}
-header p{color:#ccc;margin-top:7px}
-nav{display:flex;flex-wrap:wrap;justify-content:center;background:#c40000;gap:5px;padding:10px}
-nav a{color:white;text-decoration:none;padding:10px;font-weight:bold}
-.hero{background:linear-gradient(135deg,#111,#850000);color:white;text-align:center;padding:40px 18px}
-.hero h2{font-size:32px;margin-bottom:12px}
-.hero p{line-height:1.6}
+header{background:#111;color:white;padding:24px 15px;text-align:center;border-bottom:5px solid #d50000}
+header h1{font-size:29px;letter-spacing:1px}
+header p{color:#ccc;margin-top:8px}
+nav{position:sticky;top:0;z-index:100;display:flex;flex-wrap:wrap;justify-content:center;background:#c40000;gap:5px;padding:10px}
+nav a{color:white;text-decoration:none;padding:12px;font-weight:bold;border-radius:5px}
+nav a:hover{background:#850000}
+.hero{background:linear-gradient(135deg,#111,#850000);color:white;text-align:center;padding:65px 18px}
+.hero h2{font-size:34px;margin-bottom:14px}
+.hero p{line-height:1.7}
 main{max-width:1100px;margin:auto;padding:20px 14px}
-h2{margin-bottom:16px}
+section{scroll-margin-top:85px}
+h2{margin-bottom:18px}
 .stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.station{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #0002}
-.station-top{background:#171717;color:white;padding:25px 15px;text-align:center;border-bottom:4px solid #d00000}
-.station-top h3{font-size:23px}
-.station-top p{margin-top:8px;color:#ddd}
-.station-body{padding:18px}
-.status{display:inline-block;background:#eee;color:#555;border-radius:20px;padding:6px 12px;font-size:12px;margin-bottom:14px}
-button,.btn{display:block;width:100%;border:0;border-radius:8px;background:#c40000;color:white;padding:14px;font-size:16px;font-weight:bold;cursor:pointer;text-align:center;text-decoration:none}
+.station,.section,.official-card{background:white;border-radius:12px;overflow:hidden;box-shadow:0 3px 12px #0002}
+.station-top{background:#171717;color:white;padding:27px 15px;text-align:center;border-bottom:4px solid #d00000}
+.station-top h3{font-size:22px}
+.station-top p{margin-top:9px;color:#ddd}
+.station-body{padding:20px}
+.status{display:inline-block;background:#eee;color:#555;border-radius:20px;padding:7px 12px;font-size:12px;margin-bottom:14px}
+button,.btn{display:block;width:100%;border:0;border-radius:7px;background:#c40000;color:white;padding:14px;font-size:15px;font-weight:bold;cursor:pointer;text-align:center;text-decoration:none}
 button:hover,.btn:hover{background:#940000}
+button:disabled{background:#777;cursor:not-allowed}
 audio,video{width:100%;margin-top:12px}
-.section{background:white;border-radius:12px;padding:20px;margin-top:22px}
-footer{background:#111;color:white;text-align:center;padding:22px;margin-top:25px}
-.small{font-size:13px;color:#666;line-height:1.5}
+.section{padding:25px;margin-top:25px;line-height:1.7}
+.official-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:20px}
+.official-card{padding:22px;border-top:4px solid #c40000}
+.official-card h3{margin-bottom:10px}
+.official-card p{font-size:14px;color:#555;line-height:1.6;margin-bottom:15px}
+.small{font-size:13px;color:#666;line-height:1.6}
+footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30px}
 @media(max-width:500px){
 header h1{font-size:23px}
-.hero h2{font-size:26px}
-nav a{font-size:13px;padding:8px}
+.hero h2{font-size:27px}
+nav a{font-size:13px;padding:9px}
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -47,7 +57,7 @@ nav a{font-size:13px;padding:8px}
 
 <nav>
 <a href="#home">Home</a>
-<a href="#stations">Stations</a>
+<a href="#stations">Our Stations</a>
 <a href="#about">About Us</a>
 <a href="#officials">Officials' Portal</a>
 </nav>
@@ -58,6 +68,7 @@ nav a{font-size:13px;padding:8px}
 </section>
 
 <main>
+
 <section id="stations">
 <h2>Our Broadcasting Stations</h2>
 
@@ -69,9 +80,9 @@ nav a{font-size:13px;padding:8px}
 <p>News and Entertainment</p>
 </div>
 <div class="station-body">
-<span class="status" id="mega-status">Stream not configured</span>
-<button onclick="openStream('mega')">▶ Listen Live</button>
-<audio id="mega-player" controls hidden></audio>
+<span class="status">Stream not connected</span>
+<button disabled>Listen Live — Coming Soon</button>
+<audio controls hidden></audio>
 </div>
 </article>
 
@@ -81,9 +92,9 @@ nav a{font-size:13px;padding:8px}
 <p>Music and Entertainment</p>
 </div>
 <div class="station-body">
-<span class="status" id="middle-status">Stream not configured</span>
-<button onclick="openStream('middle')">▶ Listen Live</button>
-<audio id="middle-player" controls hidden></audio>
+<span class="status">Stream not connected</span>
+<button disabled>Listen Live — Coming Soon</button>
+<audio controls hidden></audio>
 </div>
 </article>
 
@@ -93,9 +104,9 @@ nav a{font-size:13px;padding:8px}
 <p>Television and Live Events</p>
 </div>
 <div class="station-body">
-<span class="status" id="tv-status">Stream not configured</span>
-<button onclick="openStream('tv')">▶ Watch Live</button>
-<video id="tv-player" controls playsinline hidden></video>
+<span class="status">Stream not connected</span>
+<button disabled>Watch Live — Coming Soon</button>
+<video controls playsinline hidden></video>
 </div>
 </article>
 
@@ -104,52 +115,59 @@ nav a{font-size:13px;padding:8px}
 
 <section class="section" id="about">
 <h2>About The Prime Society</h2>
-<p>The Prime Society is a broadcasting organisation operating Mega Prime Radio, Middle Pace Radio and Mega Prime TV.</p>
+<p>
+The Prime Society is a broadcasting organisation bringing together
+radio, television, news, music and entertainment.
+</p>
+<p>
+Our broadcasting platforms include Mega Prime Radio,
+Middle Pace Radio and Mega Prime TV.
+</p>
 </section>
 
 <section class="section" id="officials">
 <h2>Officials' Portal</h2>
-<p>Restricted access for authorised management, broadcasters and reporters.</p>
-<p class="small">Management login will be available after the account system is connected.</p>
+<p>
+A secure access point for authorised management and broadcasting
+personnel of The Prime Society.
+</p>
+
+<div class="official-grid">
+
+<div class="official-card">
+<h3>Director</h3>
+<p>Administrative access and overall organisational control.</p>
+<a class="btn" href="login.html">Director Login</a>
+</div>
+
+<div class="official-card">
+<h3>Manager</h3>
+<p>Management access and operational administration.</p>
+<a class="btn" href="login.html">Manager Login</a>
+</div>
+
+<div class="official-card">
+<h3>Broadcasters</h3>
+<p>Access for authorised radio and television broadcasters.</p>
+<p class="small">Broadcaster accounts are created by management.</p>
+</div>
+
+<div class="official-card">
+<h3>Field Reporters</h3>
+<p>Access for authorised reporters and outside broadcasting teams.</p>
+<p class="small">Reporter accounts are created by management.</p>
+</div>
+
+</div>
 </section>
 
 </main>
 
 <footer>
 <strong>THE PRIME SOCIETY</strong>
-<p>© 2026 The Prime Society</p>
+<p>Radio • Television • Entertainment</p>
+<p>© 2026 The Prime Society. All rights reserved.</p>
 </footer>
-
-<script>
-const streams={
-mega:"",
-middle:"",
-tv:""
-};
-
-function openStream(station){
-const player=document.getElementById(station+"-player");
-const status=document.getElementById(station+"-status");
-
-if(!streams[station]){
-status.textContent="Broadcast not yet connected";
-alert("This station's live stream has not yet been connected.");
-return;
-}
-
-document.querySelectorAll("audio,video").forEach(p=>{
-if(p!==player)p.pause();
-});
-
-player.hidden=false;
-player.src=streams[station];
-player.play().then(()=>{
-status.textContent="Playing";
-}).catch(()=>{
-status.textContent="Press play to start";
-});
-}
-</script>
 
 </body>
 </html>
