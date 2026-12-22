@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Management Dashboard | The Prime Society</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f1f1f1;color:#171717}
+header{background:#111;color:white;padding:20px;text-align:center;border-bottom:5px solid #d00000}
+header h1{margin:0;font-size:26px}
+header p{margin:8px 0 0;color:#ccc}
+nav{background:#bd0000;padding:12px;text-align:center}
+nav a{color:white;text-decoration:none;font-weight:bold}
+main{max-width:1200px;margin:auto;padding:16px}
+h2{margin:10px 0 16px}
+.monitor{background:#171717;color:white;border-radius:14px;padding:14px;margin-bottom:22px}
+.monitor h2{font-size:20px;margin:0 0 12px}
+.feeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+.feed{background:#292929;border:1px solid #444;border-radius:10px;padding:12px}
+.screen{background:#000;aspect-ratio:16/9;display:grid;place-items:center;border-radius:7px;color:#aaa;text-align:center;margin:10px 0}
+.status{color:#bbb;font-size:13px}
+.feed audio,.feed video{width:100%}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.tile{background:white;border-radius:12px;border:1px solid #ddd;padding:18px 10px;text-align:center;cursor:pointer;color:#111;font-size:15px;font-weight:bold}
+.tile:hover{border-color:#c00000}
+.symbol{display:block;font-size:32px;margin-bottom:10px}
+.section{margin:22px 0}
+button{font-family:inherit;cursor:pointer}
+#notice{background:white;padding:14px;border-left:4px solid #c00000;border-radius:6px;margin-top:15px}
+footer{background:#111;color:white;text-align:center;padding:20px;margin-top:20px}
+@media(max-width:500px){
+header h1{font-size:21px}
+main{padding:10px}
+.feeds{grid-template-columns:1fr}
+.tiles{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>THE PRIME SOCIETY</h1>
+<p>Management Dashboard</p>
+</header>
+
+<nav>
+<a href="officials.html">← Officials' Portal</a>
+</nav>
+
+<main>
+
+<section class="monitor">
+<h2>🔴 Live Broadcast Monitor</h2>
+
+<div class="feeds">
+
+<div class="feed">
+<strong>🎙️ Mega Prime Radio</strong>
+<div class="screen">Radio Monitor</div>
+<span class="status">Stream not connected</span>
+</div>
+
+<div class="feed">
+<strong>🎵 Middle Pace Radio</strong>
+<div class="screen">Radio Monitor</div>
+<span class="status">Stream not connected</span>
+</div>
+
+<div class="feed">
+<strong>📺 Mega Prime TV</strong>
+<div class="screen">TV Monitor</div>
+<span class="status">Stream not connected</span>
+</div>
+
+</div>
+</section>
+
+<h2>Management Controls</h2>
+
+<div class="section">
+<h3>Broadcasting Stations</h3>
+<div class="tiles">
+
+<button class="tile" onclick="openSection('Mega Prime Radio')">
+<span class="symbol">🎙️</span>
+Mega Prime Radio
+</button>
+
+<button class="tile" onclick="openSection('Middle Pace Radio')">
+<span class="symbol">🎵</span>
+Middle Pace Radio
+</button>
+
+<button class="tile" onclick="openSection('Mega Prime TV')">
+<span class="symbol">📺</span>
+Mega Prime TV
+</button>
+
+</div>
+</div>
+
+<div class="section">
+<h3>Staff Management</h3>
+<div class="tiles">
+
+<button class="tile" onclick="openSection('Broadcaster Profiles')">
+<span class="symbol">🎤</span>
+Broadcasters
+</button>
+
+<button class="tile" onclick="openSection('Reporter Profiles')">
+<span class="symbol">📹</span>
+Reporters
+</button>
+
+<button class="tile" onclick="openSection('Outside Broadcasting')">
+<span class="symbol">🌍</span>
+Outside Broadcasting
+</button>
+
+</div>
+</div>
+
+<div class="section">
+<h3>Website Management</h3>
+<div class="tiles">
+
+<button class="tile" onclick="openSection('Website Editor')">
+<span class="symbol">✏️</span>
+Website Editor
+</button>
+
+<button class="tile" onclick="openSection('Logos and Branding')">
+<span class="symbol">🎨</span>
+Logos & Branding
+</button>
+
+<button class="tile" onclick="openSection('News Management')">
+<span class="symbol">📰</span>
+News
+</button>
+
+<button class="tile" onclick="openSection('Programme Schedule')">
+<span class="symbol">📅</span>
+Programmes
+</button>
+
+</div>
+</div>
+
+<div class="section">
+<h3>Broadcast Resources</h3>
+<div class="tiles">
+
+<button class="tile" onclick="openSection('Media Library')">
+<span class="symbol">📁</span>
+Media Library
+</button>
+
+<button class="tile" onclick="openSection('Playlist Management')">
+<span class="symbol">🎶</span>
+Playlists
+</button>
+
+<button class="tile" onclick="openSection('Broadcast History')">
+<span class="symbol">📊</span>
+Broadcast History
+</button>
+
+<button class="tile" onclick="openSection('Account Permissions')">
+<span class="symbol">🔐</span>
+Permissions
+</button>
+
+</div>
+</div>
+
+<div id="notice" hidden role="status"></div>
+
+</main>
+
+<footer>
+<strong>THE PRIME SOCIETY</strong>
+<p>Management System</p>
+</footer>
+
+<script>
+function openSection(name){
+const notice=document.getElementById("notice");
+notice.hidden=false;
+notice.textContent=name+" — this module is awaiting connection.";
+notice.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+</script>
+
+</body>
+</html>
