@@ -18,10 +18,10 @@ main{max-width:1100px;margin:auto;padding:15px}
 .feed{background:#292929;padding:12px;border-radius:9px}
 .screen{background:#000;aspect-ratio:16/9;display:grid;place-items:center;color:#aaa;margin:10px 0;border-radius:7px}
 .status{font-size:12px;color:#bbb}
-.tile{background:white;border:1px solid #ddd;border-radius:12px;padding:18px 8px;font-weight:bold;font-size:14px;cursor:pointer}
-.symbol{display:block;font-size:30px;margin-bottom:9px}
-button:hover{border-color:#c00}
-.logout{background:#c00;color:white;border:0;padding:11px 18px;border-radius:7px;font-weight:bold}
+.tile{display:block;text-align:center;background:white;border:1px solid #ddd;border-radius:12px;padding:18px 8px;font-weight:bold;font-size:14px;cursor:pointer;text-decoration:none;color:#171717}
+.tile:hover{border-color:#c00;background:#fff5f5}
+.symbol{display:block;font-size:25px;margin-bottom:9px}
+.logout{background:#c00;color:white;border:0;padding:11px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
 #loading{text-align:center;padding:40px}
 #message{padding:12px;background:#fff3cd;border-radius:8px;margin:12px 0}
 footer{text-align:center;background:#111;color:white;padding:18px}
@@ -33,6 +33,7 @@ footer{text-align:center;background:#111;color:white;padding:18px}
 <div id="loading">Verifying management access...</div>
 
 <div id="dashboard" hidden>
+
 <header>
 <h1>THE PRIME SOCIETY</h1>
 <p id="welcome">Management Dashboard</p>
@@ -44,22 +45,27 @@ footer{text-align:center;background:#111;color:white;padding:18px}
 <section class="monitor">
 <h2>🔴 PERMANENT LIVE MONITOR</h2>
 <p>Actual outgoing station feeds will appear here when broadcasting infrastructure is connected.</p>
+
 <div class="feeds">
+
 <div class="feed">
 <strong>🎙️ Mega Prime Radio</strong>
 <div class="screen">Radio Feed</div>
-<span class="status" id="mega-status">Awaiting stream connection</span>
+<span class="status">Awaiting stream connection</span>
 </div>
+
 <div class="feed">
 <strong>🎵 Middle Pace Radio</strong>
 <div class="screen">Radio Feed</div>
-<span class="status" id="middle-status">Awaiting stream connection</span>
+<span class="status">Awaiting stream connection</span>
 </div>
+
 <div class="feed">
 <strong>📺 Mega Prime TV</strong>
 <div class="screen">TV Feed</div>
-<span class="status" id="tv-status">Awaiting stream connection</span>
+<span class="status">Awaiting stream connection</span>
 </div>
+
 </div>
 </section>
 
@@ -75,32 +81,66 @@ footer{text-align:center;background:#111;color:white;padding:18px}
 <div class="panel">
 <h2>Staff Management</h2>
 <div class="tiles">
-<button class="tile" onclick="openModule('Broadcaster Management')">🎤<span class="symbol">Broadcasters</span></button>
-<button class="tile" onclick="openModule('Reporter Management')">📹<span class="symbol">Reporters</span></button>
-<button class="tile" onclick="openModule('Outside Broadcasting')">🌍<span class="symbol">Outside Broadcasts</span></button>
+
+<a class="tile" href="staff-management.html">
+<span class="symbol">🎤</span>Broadcasters
+</a>
+
+<a class="tile" href="staff-management.html">
+<span class="symbol">📹</span>Reporters
+</a>
+
+<button class="tile" onclick="openModule('Outside Broadcasting')">
+<span class="symbol">🌍</span>Outside Broadcasts
+</button>
+
 </div>
 </div>
 
 <div class="panel">
 <h2>Website Management</h2>
 <div class="tiles">
-<button class="tile" onclick="openModule('Complete Website Editor')">✏️<span class="symbol">Edit Every Page</span></button>
-<button class="tile" onclick="openModule('Logos and Branding')">🎨<span class="symbol">Logos & Branding</span></button>
-<button class="tile" onclick="openModule('News Management')">📰<span class="symbol">News</span></button>
-<button class="tile" onclick="openModule('Programme Management')">📅<span class="symbol">Programmes</span></button>
+
+<a class="tile" href="website-editor.html">
+<span class="symbol">✏️</span>Edit Every Page
+</a>
+
+<button class="tile" onclick="openModule('Logos and Branding')">
+<span class="symbol">🎨</span>Logos & Branding
+</button>
+
+<button class="tile" onclick="openModule('News Management')">
+<span class="symbol">📰</span>News
+</button>
+
+<button class="tile" onclick="openModule('Programme Management')">
+<span class="symbol">📅</span>Programmes
+</button>
+
 </div>
 </div>
 
 <div class="panel">
 <h2>Broadcast Resources</h2>
 <div class="tiles">
-<button class="tile" onclick="openModule('Playlist Management')">🎶<span class="symbol">Playlists</span></button>
-<button class="tile" onclick="openModule('Media Library')">📁<span class="symbol">Media Library</span></button>
-<button class="tile" onclick="openModule('Broadcast History')">📊<span class="symbol">Broadcast History</span></button>
+
+<button class="tile" onclick="openModule('Playlist Management')">
+<span class="symbol">🎶</span>Playlists
+</button>
+
+<button class="tile" onclick="openModule('Media Library')">
+<span class="symbol">📁</span>Media Library
+</button>
+
+<button class="tile" onclick="openModule('Broadcast History')">
+<span class="symbol">📊</span>Broadcast History
+</button>
+
 </div>
 </div>
 
 <div id="message" hidden></div>
+
 </main>
 
 <footer>THE PRIME SOCIETY · MANAGEMENT</footer>
@@ -108,11 +148,14 @@ footer{text-align:center;background:#111;color:white;padding:18px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
+
 <script>
 async function initialise(){
 try{
 const {data:{session},error}=await window.supabaseClient.auth.getSession();
+
 if(error)throw error;
+
 if(!session){
 window.location.replace("login.html");
 return;
@@ -151,11 +194,12 @@ window.location.replace("login.html");
 function openModule(name){
 const box=document.getElementById("message");
 box.hidden=false;
-box.textContent=name+" will be connected in the next development stages.";
+box.textContent=name+" is awaiting its complete implementation.";
 box.scrollIntoView({behavior:"smooth"});
 }
 
 initialise();
 </script>
+
 </body>
 </html>
