@@ -3,202 +3,343 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Management Dashboard | The Prime Society</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f2f2f2;color:#171717}
-header{background:#111;color:white;padding:18px;text-align:center;border-bottom:5px solid #c00}
-header h1{margin:0}
-header p{color:#ccc}
-main{max-width:1100px;margin:auto;padding:15px}
-.monitor,.panel{background:white;border-radius:12px;padding:15px;margin-bottom:18px}
-.monitor{background:#171717;color:white}
-.feeds,.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
-.feed{background:#292929;padding:12px;border-radius:9px}
-.screen{background:#000;aspect-ratio:16/9;display:grid;place-items:center;color:#aaa;margin:10px 0;border-radius:7px}
-.status{font-size:12px;color:#bbb}
-.tile{display:block;text-align:center;background:white;border:1px solid #ddd;border-radius:12px;padding:18px 8px;font-weight:bold;font-size:14px;cursor:pointer;text-decoration:none;color:#171717}
-.tile:hover{border-color:#c00;background:#fff5f5}
-.symbol{display:block;font-size:25px;margin-bottom:9px}
-.logout{background:#c00;color:white;border:0;padding:11px 18px;border-radius:7px;font-weight:bold;cursor:pointer}
-#loading{text-align:center;padding:40px}
-#message{padding:12px;background:#fff3cd;border-radius:8px;margin:12px 0}
-footer{text-align:center;background:#111;color:white;padding:18px}
-@media(max-width:450px){main{padding:9px}.feeds{grid-template-columns:1fr 1fr}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f2f2;color:#171717}
+header{background:#111;color:white;padding:20px;border-bottom:5px solid #c40000}
+header h1{font-size:23px}
+header p{color:#ccc;margin-top:7px;font-size:13px}
+main{max-width:1150px;margin:auto;padding:20px 14px}
+.welcome,.panel{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
+.welcome{border-left:5px solid #c40000}
+.welcome h2{margin-bottom:8px}
+.muted{color:#666;font-size:13px;line-height:1.6}
+.top-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+a,button{display:inline-block;text-decoration:none;border:0;border-radius:6px;padding:12px 15px;background:#c40000;color:white;font-weight:bold;cursor:pointer;font-size:14px}
+a.secondary,button.secondary{background:#222}
+h2{font-size:20px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+.station{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #0001}
+.station-head{background:#171717;color:white;padding:17px;border-bottom:4px solid #c40000}
+.station-head h3{font-size:18px}
+.station-body{padding:17px}
+.status{display:inline-block;padding:7px 11px;border-radius:20px;font-size:12px;font-weight:bold;margin-bottom:12px;background:#eee;color:#555}
+.status.live{background:#ffe2e2;color:#a00000}
+.status.off{background:#eee;color:#555}
+.detail{font-size:13px;color:#555;line-height:1.7;margin:5px 0}
+.monitor{width:100%;margin-top:12px;border-radius:7px;background:#111}
+audio{width:100%;margin-top:10px}
+video{width:100%;max-height:220px;object-fit:contain}
+.monitor-note{font-size:12px;color:#777;margin-top:10px;line-height:1.5}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.tool{background:#fafafa;border:1px solid #ddd;padding:17px;border-radius:9px}
+.tool h3{margin-bottom:8px}
+.tool p{font-size:13px;color:#666;line-height:1.5;margin-bottom:13px}
+.notice{padding:13px;background:#fff4e5;border-radius:7px;color:#744800;font-size:13px;line-height:1.6}
+#error{color:#b00000;font-size:13px;margin-top:10px}
+footer{text-align:center;background:#111;color:white;padding:20px;margin-top:30px;font-size:13px}
 </style>
 </head>
+
 <body>
-
-<div id="loading">Verifying management access...</div>
-
-<div id="dashboard" hidden>
 
 <header>
 <h1>THE PRIME SOCIETY</h1>
-<p id="welcome">Management Dashboard</p>
-<button class="logout" onclick="logout()">Sign Out</button>
+<p>Director & Manager — Management Dashboard</p>
 </header>
 
 <main>
 
-<section class="monitor">
-<h2>🔴 PERMANENT LIVE MONITOR</h2>
-<p>Actual outgoing station feeds will appear here when broadcasting infrastructure is connected.</p>
+<section class="welcome">
+<h2 id="welcome">Verifying your account...</h2>
+<p id="role" class="muted">Checking management permissions.</p>
 
-<div class="feeds">
+<div class="top-actions">
+<button id="refresh" type="button">Refresh Station Status</button>
+<button id="logout" class="secondary" type="button">Sign Out</button>
+</div>
+<div id="error"></div>
+</section>
 
-<div class="feed">
-<strong>🎙️ Mega Prime Radio</strong>
-<div class="screen">Radio Feed</div>
-<span class="status">Awaiting stream connection</span>
+<section class="panel">
+<h2>Live Station Monitor</h2>
+<p class="muted">Station information is retrieved from the central Supabase database. Actual playback requires a configured streaming source.</p>
+<div id="stations" class="grid" style="margin-top:17px">
+<p class="muted">Loading station information...</p>
+</div>
+<p id="lastUpdated" class="muted" style="margin-top:15px"></p>
+</section>
+
+<section class="panel">
+<h2>Management Departments</h2>
+<div class="tools">
+
+<div class="tool">
+<h3>Staff Management</h3>
+<p>Create and manage authorised broadcasters and field reporters.</p>
+<a href="staff-management.html">Open Staff Management</a>
 </div>
 
-<div class="feed">
-<strong>🎵 Middle Pace Radio</strong>
-<div class="screen">Radio Feed</div>
-<span class="status">Awaiting stream connection</span>
+<div class="tool">
+<h3>Website Editor</h3>
+<p>Edit website pages and manage published content.</p>
+<a href="website-editor.html">Open Website Editor</a>
 </div>
 
-<div class="feed">
-<strong>📺 Mega Prime TV</strong>
-<div class="screen">TV Feed</div>
-<span class="status">Awaiting stream connection</span>
+<div class="tool">
+<h3>Broadcast Operations</h3>
+<p>Station control rooms and broadcast operations will be connected to the live transmission infrastructure.</p>
+<span class="muted">Control-room implementation pending</span>
+</div>
+
+<div class="tool">
+<h3>News & Programmes</h3>
+<p>News publishing and programme scheduling will be connected to their database management screens.</p>
+<span class="muted">Department implementation pending</span>
 </div>
 
 </div>
 </section>
 
-<div class="panel">
-<h2>Broadcasting Stations</h2>
-<div class="tiles">
-<button class="tile" onclick="openModule('Mega Prime Radio Control Room')">🎙️<span class="symbol">Mega Prime Radio</span></button>
-<button class="tile" onclick="openModule('Middle Pace Radio Control Room')">🎵<span class="symbol">Middle Pace Radio</span></button>
-<button class="tile" onclick="openModule('Mega Prime TV Control Room')">📺<span class="symbol">Mega Prime TV</span></button>
+<section class="panel">
+<h2>System Information</h2>
+<div class="notice">
+This dashboard reads station settings and active broadcast sessions. It does not start a broadcast by itself. A real audio or video stream must first be connected to the station.
 </div>
-</div>
-
-<div class="panel">
-<h2>Staff Management</h2>
-<div class="tiles">
-
-<a class="tile" href="staff-management.html">
-<span class="symbol">🎤</span>Broadcasters
-</a>
-
-<a class="tile" href="staff-management.html">
-<span class="symbol">📹</span>Reporters
-</a>
-
-<button class="tile" onclick="openModule('Outside Broadcasting')">
-<span class="symbol">🌍</span>Outside Broadcasts
-</button>
-
-</div>
-</div>
-
-<div class="panel">
-<h2>Website Management</h2>
-<div class="tiles">
-
-<a class="tile" href="website-editor.html">
-<span class="symbol">✏️</span>Edit Every Page
-</a>
-
-<button class="tile" onclick="openModule('Logos and Branding')">
-<span class="symbol">🎨</span>Logos & Branding
-</button>
-
-<button class="tile" onclick="openModule('News Management')">
-<span class="symbol">📰</span>News
-</button>
-
-<button class="tile" onclick="openModule('Programme Management')">
-<span class="symbol">📅</span>Programmes
-</button>
-
-</div>
-</div>
-
-<div class="panel">
-<h2>Broadcast Resources</h2>
-<div class="tiles">
-
-<button class="tile" onclick="openModule('Playlist Management')">
-<span class="symbol">🎶</span>Playlists
-</button>
-
-<button class="tile" onclick="openModule('Media Library')">
-<span class="symbol">📁</span>Media Library
-</button>
-
-<button class="tile" onclick="openModule('Broadcast History')">
-<span class="symbol">📊</span>Broadcast History
-</button>
-
-</div>
-</div>
-
-<div id="message" hidden></div>
+</section>
 
 </main>
 
-<footer>THE PRIME SOCIETY · MANAGEMENT</footer>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
+<footer>
+THE PRIME SOCIETY<br>
+Management Administration
+</footer>
 
 <script>
-async function initialise(){
-try{
-const {data:{session},error}=await window.supabaseClient.auth.getSession();
+(function(){
 
-if(error)throw error;
+"use strict";
 
-if(!session){
-window.location.replace("login.html");
-return;
+const db = window.supabaseClient;
+
+const stationNames = [
+"Mega Prime Radio",
+"Middle Pace Radio",
+"Mega Prime TV"
+];
+
+const stationArea = document.getElementById("stations");
+const errorArea = document.getElementById("error");
+
+function escapeHTML(value){
+    return String(value ?? "").replace(/[&<>"']/g,function(c){
+        return {
+            "&":"&amp;",
+            "<":"&lt;",
+            ">":"&gt;",
+            '"':"&quot;",
+            "'":"&#039;"
+        }[c];
+    });
 }
 
-const {data:profile,error:profileError}=await window.supabaseClient
-.from("profiles")
-.select("full_name,role,active")
-.eq("id",session.user.id)
-.single();
-
-if(profileError||!profile||!profile.active||
-!["director","manager"].includes(profile.role)){
-await window.supabaseClient.auth.signOut();
-window.location.replace("login.html");
-return;
+function showError(message){
+    errorArea.textContent = message;
 }
 
-document.getElementById("welcome").textContent=
-"Welcome, "+profile.full_name+" · "+profile.role.toUpperCase();
+async function verifyAccount(){
 
-document.getElementById("loading").hidden=true;
-document.getElementById("dashboard").hidden=false;
+    if(!db){
+        showError("Supabase configuration is missing.");
+        stationArea.innerHTML = "";
+        return;
+    }
 
-}catch(error){
-document.getElementById("loading").textContent=
-"Unable to verify access. Please refresh or sign in again.";
+    const {data:{session},error:sessionError} =
+        await db.auth.getSession();
+
+    if(sessionError || !session){
+        window.location.replace("login.html");
+        return;
+    }
+
+    const {data:profile,error:profileError} = await db
+        .from("profiles")
+        .select("full_name,role,active")
+        .eq("id",session.user.id)
+        .single();
+
+    if(profileError || !profile ||
+       profile.active !== true ||
+       !["director","manager"].includes(profile.role)){
+
+        await db.auth.signOut();
+        window.location.replace("login.html");
+        return;
+    }
+
+    document.getElementById("welcome").textContent =
+        "Welcome, " + (profile.full_name || "Management");
+
+    document.getElementById("role").textContent =
+        "Authorised role: " + profile.role.toUpperCase();
+
+    await loadStations();
 }
+
+function createStationCard(station,session){
+
+    const name = station.station_name || station.station;
+    const isLive = station.is_live === true;
+    const stream = session?.stream_url || station.stream_url || "";
+    const isTV = String(station.station).toLowerCase().includes("tv");
+
+    let monitor = "";
+
+    if(stream && isLive){
+
+        if(isTV){
+            monitor =
+                '<video class="monitor" controls playsinline src="' +
+                escapeHTML(stream) +
+                '"></video>';
+        }else{
+            monitor =
+                '<audio controls src="' +
+                escapeHTML(stream) +
+                '"></audio>';
+        }
+
+    }
+
+    const statusText = isLive ? "LIVE" : "OFF AIR";
+
+    return `
+    <article class="station">
+      <div class="station-head">
+        <h3>${escapeHTML(name)}</h3>
+      </div>
+
+      <div class="station-body">
+
+        <span class="status ${isLive ? "live" : "off"}">
+          ${statusText}
+        </span>
+
+        <p class="detail">
+          ${escapeHTML(station.description || "Station broadcasting platform")}
+        </p>
+
+        <p class="detail">
+          Broadcast: ${isLive ? "Active status recorded" : "No active status"}
+        </p>
+
+        <p class="detail">
+          ${session?.title ?
+          "Programme: " + escapeHTML(session.title) :
+          "No active programme recorded"}
+        </p>
+
+        ${monitor}
+
+        <p class="monitor-note">
+          ${stream && isLive ?
+          "Stream source found. Press play to monitor." :
+          "No playable live stream source is currently available."}
+        </p>
+
+      </div>
+    </article>`;
 }
 
-async function logout(){
-await window.supabaseClient.auth.signOut();
-window.location.replace("login.html");
+async function loadStations(){
+
+    showError("");
+    stationArea.innerHTML =
+        '<p class="muted">Updating station information...</p>';
+
+    const [settingsResult,sessionsResult] = await Promise.all([
+
+        db.from("station_settings")
+          .select("*"),
+
+        db.from("broadcast_sessions")
+          .select("*")
+          .eq("is_live",true)
+          .order("started_at",{ascending:false})
+
+    ]);
+
+    if(settingsResult.error){
+        stationArea.innerHTML = "";
+        showError("Could not retrieve station settings: " +
+                  settingsResult.error.message);
+        return;
+    }
+
+    if(sessionsResult.error){
+        stationArea.innerHTML = "";
+        showError("Could not retrieve broadcast sessions: " +
+                  sessionsResult.error.message);
+        return;
+    }
+
+    const settings = settingsResult.data || [];
+    const sessions = sessionsResult.data || [];
+
+    stationArea.innerHTML = "";
+
+    stationNames.forEach(name => {
+
+        const station = settings.find(item =>
+            String(item.station || "").toLowerCase() === name.toLowerCase() ||
+            String(item.station_name || "").toLowerCase() === name.toLowerCase()
+        );
+
+        if(!station){
+            stationArea.innerHTML += `
+            <article class="station">
+              <div class="station-head"><h3>${escapeHTML(name)}</h3></div>
+              <div class="station-body">
+                <span class="status off">NOT CONFIGURED</span>
+                <p class="detail">No matching station settings were found.</p>
+              </div>
+            </article>`;
+            return;
+        }
+
+        const session = sessions.find(item =>
+            String(item.station || "").toLowerCase() ===
+            String(station.station || "").toLowerCase()
+        );
+
+        stationArea.innerHTML += createStationCard(station,session);
+    });
+
+    document.getElementById("lastUpdated").textContent =
+        "Last updated: " + new Date().toLocaleString();
 }
 
-function openModule(name){
-const box=document.getElementById("message");
-box.hidden=false;
-box.textContent=name+" is awaiting its complete implementation.";
-box.scrollIntoView({behavior:"smooth"});
-}
+document.getElementById("refresh").addEventListener("click",loadStations);
 
-initialise();
+document.getElementById("logout").addEventListener("click",async function(){
+    await db.auth.signOut();
+    window.location.replace("login.html");
+});
+
+verifyAccount();
+
+setInterval(async function(){
+    const {data:{session}} = await db.auth.getSession();
+    if(session) await loadStations();
+},15000);
+
+})();
 </script>
 
 </body>
