@@ -1,5 +1,5 @@
 
-window.SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+window.SUPABASE_URL = "https://shcmvscstwatkbrssmpy.supabase.co";
 
 window.SUPABASE_PUBLISHABLE_KEY =
 "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
