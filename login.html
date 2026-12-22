@@ -3,79 +3,100 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Official Login | The Prime Society</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Officials Login | The Prime Society</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111;color:#fff;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:18px}
-.login{width:100%;max-width:420px;background:#fff;color:#171717;padding:28px;border-radius:16px}
-h1{text-align:center;font-size:25px}
-p{text-align:center;color:#666;line-height:1.5}
-label{display:block;font-weight:bold;margin:18px 0 7px}
-input{width:100%;padding:14px;border:1px solid #ccc;border-radius:8px;font-size:16px}
-button{width:100%;padding:15px;background:#c40000;color:#fff;border:0;border-radius:8px;font-size:16px;font-weight:bold;margin-top:22px}
-#message{margin-top:15px;font-size:14px;text-align:center;overflow-wrap:anywhere}
-a{display:block;text-align:center;color:#c40000;margin-top:18px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#111;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login{background:white;width:100%;max-width:420px;padding:30px;border-radius:14px;border-top:6px solid #c40000}
+h1{text-align:center;font-size:25px;margin-bottom:8px}
+.sub{text-align:center;color:#666;margin-bottom:25px;font-size:14px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{width:100%;padding:14px;background:#c40000;color:white;border:0;border-radius:7px;font-size:16px;font-weight:bold;margin-top:22px;cursor:pointer}
+button:disabled{opacity:.6}
+#message{margin-top:17px;text-align:center;font-size:14px;line-height:1.5}
+.back{display:block;text-align:center;margin-top:20px;color:#c40000;text-decoration:none}
 </style>
 </head>
 <body>
+
 <div class="login">
 <h1>THE PRIME SOCIETY</h1>
-<p>Director and Manager Login</p>
+<p class="sub">Secure Officials' Login</p>
 
 <form id="loginForm">
-<label for="email">Email address</label>
-<input id="email" type="email" required autocomplete="username">
+<label for="email">Email Address</label>
+<input id="email" type="email" required autocomplete="username" placeholder="Enter your email">
 
 <label for="password">Password</label>
-<input id="password" type="password" required autocomplete="current-password">
+<input id="password" type="password" required autocomplete="current-password" placeholder="Enter your password">
 
-<button id="submitButton" type="submit">SIGN IN</button>
+<button id="loginButton" type="submit">Sign In</button>
 </form>
 
-<div id="message" role="status"></div>
-<a href="index.html">Back to Homepage</a>
+<div id="message"></div>
+<a class="back" href="index.html">← Return to Homepage</a>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
 <script>
-const form=document.getElementById("loginForm");
-const message=document.getElementById("message");
-const button=document.getElementById("submitButton");
+const db = window.supabaseClient;
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+const button = document.getElementById("loginButton");
 
-form.addEventListener("submit",async function(e){
-e.preventDefault();
-message.textContent="Signing in...";
-button.disabled=true;
+form.addEventListener("submit", async function(event){
+    event.preventDefault();
 
-try{
-const {data,error}=await window.supabaseClient.auth.signInWithPassword({
-email:document.getElementById("email").value.trim(),
-password:document.getElementById("password").value
-});
+    if(!db){
+        message.textContent = "Connection error. Please check the Supabase configuration.";
+        return;
+    }
 
-if(error) throw error;
+    button.disabled = true;
+    button.textContent = "Signing in...";
+    message.textContent = "";
 
-const {data:profile,error:profileError}=await window.supabaseClient
-.from("profiles")
-.select("role,active")
-.eq("id",data.user.id)
-.single();
+    try {
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
 
-if(profileError || !profile || !profile.active ||
-!["director","manager"].includes(profile.role)){
-await window.supabaseClient.auth.signOut();
-throw new Error("This account is not authorised for management access.");
-}
+        const {data:authData,error:authError} =
+            await db.auth.signInWithPassword({email,password});
 
-window.location.href="management.html";
+        if(authError) throw authError;
 
-}catch(error){
-message.textContent=error.message || "Login failed.";
-button.disabled=false;
-}
+        const user = authData.user;
+
+        const {data:profile,error:profileError} = await db
+            .from("profiles")
+            .select("full_name,role,active")
+            .eq("id",user.id)
+            .single();
+
+        if(profileError || !profile){
+            await db.auth.signOut();
+            throw new Error("Your account profile could not be verified. Contact management.");
+        }
+
+        if(profile.active !== true ||
+           !["director","manager"].includes(profile.role)){
+            await db.auth.signOut();
+            throw new Error("Access denied. This portal is for active Director and Manager accounts.");
+        }
+
+        message.textContent = "Login successful. Opening your dashboard...";
+        window.location.replace("management.html");
+
+    } catch(error) {
+        message.textContent = error.message || "Login failed. Please try again.";
+        button.disabled = false;
+        button.textContent = "Sign In";
+    }
 });
 </script>
+
 </body>
 </html>
