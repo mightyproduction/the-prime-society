@@ -1,0 +1,101 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Officials' Portal | The Prime Society</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f2f2f2;color:#171717}
+header{background:#111;color:white;text-align:center;padding:25px 15px;border-bottom:5px solid #d00000}
+header h1{font-size:27px}
+header p{margin-top:8px;color:#ccc}
+nav{background:#c40000;padding:14px;text-align:center}
+nav a{color:white;text-decoration:none;font-weight:bold}
+main{max-width:850px;margin:auto;padding:20px 14px}
+h2{text-align:center;margin-bottom:12px}
+.intro{text-align:center;color:#555;line-height:1.6;margin-bottom:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}
+.card{background:white;border-radius:15px;padding:22px;box-shadow:0 3px 12px #0002;text-align:center;border-top:5px solid #c40000}
+.icon{font-size:40px;margin-bottom:12px}
+.card h3{font-size:22px;margin-bottom:8px}
+.card p{color:#555;line-height:1.5;margin-bottom:15px}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#c40000;color:white;font-weight:bold;font-size:16px;cursor:pointer}
+button:hover{background:#900000}
+.notice{background:white;border-radius:12px;padding:16px;margin-top:20px;line-height:1.5}
+footer{background:#111;color:white;text-align:center;padding:20px;margin-top:25px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>THE PRIME SOCIETY</h1>
+<p>Officials' Portal</p>
+</header>
+
+<nav>
+<a href="index.html">← Back to Homepage</a>
+</nav>
+
+<main>
+<h2>Official Access</h2>
+<p class="intro">Authorised management, broadcasters and reporters.</p>
+
+<div class="grid">
+
+<div class="card">
+<div class="icon">👑</div>
+<h3>Director</h3>
+<p>Overall management, broadcasting, website editing and account control.</p>
+<button onclick="accessPortal('Director')">Director Login</button>
+</div>
+
+<div class="card">
+<div class="icon">💼</div>
+<h3>Manager</h3>
+<p>Station operations, broadcasting, website editing and staff management.</p>
+<button onclick="accessPortal('Manager')">Manager Login</button>
+</div>
+
+<div class="card">
+<div class="icon">🎙️</div>
+<h3>Broadcaster</h3>
+<p>Access your broadcasting studio and personal saved playlists.</p>
+<button onclick="accessPortal('Broadcaster')">Broadcaster Login</button>
+</div>
+
+<div class="card">
+<div class="icon">📹</div>
+<h3>Reporter</h3>
+<p>Connect to the studio for outside and live reporting.</p>
+<button onclick="accessPortal('Reporter')">Reporter Login</button>
+</div>
+
+</div>
+
+<div class="notice" id="notice" hidden role="status"></div>
+
+<div class="notice">
+<strong>Restricted access</strong>
+<p>Official accounts are created by authorised management only. Public registration is not available.</p>
+</div>
+
+</main>
+
+<footer>
+<strong>THE PRIME SOCIETY</strong>
+<p>© 2026 The Prime Society</p>
+</footer>
+
+<script>
+function accessPortal(role){
+const notice=document.getElementById("notice");
+notice.hidden=false;
+notice.textContent=role+" login is awaiting secure account system connection.";
+notice.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+</script>
+
+</body>
+</html>
