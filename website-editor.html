@@ -1,0 +1,321 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Website Editor | The Prime Society</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#101010;color:#fff}
+header{background:#080808;padding:18px;border-bottom:3px solid #e50914}
+header h2{color:#fff}
+header p{color:#bbb;font-size:13px;margin-top:5px}
+main{max-width:950px;margin:22px auto;padding:15px}
+.panel{background:#1c1c1c;padding:18px;border-radius:10px;margin-bottom:18px}
+h3{color:#ff3030;margin-bottom:13px}
+label{display:block;font-size:13px;color:#ccc;margin:14px 0 6px}
+input,textarea,select{width:100%;padding:12px;border:1px solid #444;border-radius:6px;background:#101010;color:#fff;font-size:15px}
+textarea{min-height:150px;resize:vertical}
+button{border:0;border-radius:6px;padding:12px 17px;margin:12px 7px 0 0;background:#e50914;color:white;font-weight:bold;cursor:pointer}
+button.secondary{background:#444}
+button:disabled{opacity:.5}
+.status{font-size:13px;color:#ccc;margin-top:12px;line-height:1.5}
+.monitor{border:1px solid #444;background:#080808;padding:14px;border-radius:8px}
+.monitor-screen{height:150px;background:#151515;display:flex;align-items:center;justify-content:center;text-align:center;color:#aaa;border-radius:5px;margin-top:10px}
+.live-dot{color:#ff3030;font-weight:bold}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.checkbox{display:flex;align-items:center;gap:10px;margin-top:15px}
+.checkbox input{width:auto}
+.checkbox label{margin:0}
+small{color:#aaa}
+a{color:#ff5555}
+</style>
+</head>
+<body>
+
+<header>
+<h2>THE PRIME SOCIETY</h2>
+<p>Website Editor — Director and Manager Portal</p>
+</header>
+
+<main>
+
+<section class="panel monitor">
+<h3>LIVE MONITOR</h3>
+<div class="row">
+<div><small>Mega Prime Radio</small><p class="live-dot">STREAM NOT CONNECTED</p></div>
+<div><small>Middle Pace Radio</small><p class="live-dot">STREAM NOT CONNECTED</p></div>
+<div><small>Mega Prime TV</small><p class="live-dot">STREAM NOT CONNECTED</p></div>
+</div>
+<div class="monitor-screen">
+<div>
+<strong>Broadcast monitoring screen</strong><br>
+<small>Live video and audio feeds will appear here once broadcasting infrastructure is connected.</small>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<div class="row">
+<div>
+<h3>Page Editor</h3>
+<small>Select a page, make changes and save.</small>
+</div>
+<button class="secondary" id="logoutBtn">Sign Out</button>
+</div>
+
+<label for="pageSelect">Choose website page</label>
+<select id="pageSelect">
+<option value="">Loading pages...</option>
+</select>
+
+<label for="pageTitle">Page title</label>
+<input id="pageTitle" placeholder="Enter page title">
+
+<label for="heading">Main heading</label>
+<input id="heading" placeholder="Enter main heading">
+
+<label for="bodyText">Page content</label>
+<textarea id="bodyText" placeholder="Write the content that visitors will see..."></textarea>
+
+<label for="imageUrl">Image URL (optional)</label>
+<input id="imageUrl" placeholder="Paste an image URL">
+
+<div class="checkbox">
+<input type="checkbox" id="published">
+<label for="published">Publish this page publicly</label>
+</div>
+
+<div>
+<button id="saveBtn">Save Changes</button>
+<button class="secondary" id="reloadBtn">Reload Page</button>
+</div>
+
+<p class="status" id="status">Checking management access...</p>
+</section>
+
+<section class="panel">
+<h3>Add a New Website Page</h3>
+<label for="newTitle">New page title</label>
+<input id="newTitle" placeholder="e.g. Our Team">
+
+<label for="newSlug">Page address / slug</label>
+<input id="newSlug" placeholder="e.g. our-team">
+
+<button id="createBtn">Create Page</button>
+<p class="status" id="createStatus"></p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const client = window.supabaseClient;
+
+const pageSelect = document.getElementById("pageSelect");
+const pageTitle = document.getElementById("pageTitle");
+const heading = document.getElementById("heading");
+const bodyText = document.getElementById("bodyText");
+const imageUrl = document.getElementById("imageUrl");
+const published = document.getElementById("published");
+const statusBox = document.getElementById("status");
+const saveBtn = document.getElementById("saveBtn");
+const createBtn = document.getElementById("createBtn");
+
+let currentUser = null;
+let currentPage = null;
+let pages = [];
+
+function status(message) {
+    statusBox.textContent = message;
+}
+
+async function initialise() {
+    if (!client) {
+        status("Supabase configuration is missing. Check supabase-config.js.");
+        return;
+    }
+
+    const {data: sessionData, error: sessionError} =
+        await client.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+        location.href = "login.html";
+        return;
+    }
+
+    currentUser = sessionData.session.user;
+
+    const {data: profile, error: profileError} = await client
+        .from("profiles")
+        .select("full_name, role, active")
+        .eq("id", currentUser.id)
+        .single();
+
+    if (profileError || !profile || !profile.active ||
+        !["director", "manager"].includes(profile.role)) {
+        await client.auth.signOut();
+        location.href = "login.html";
+        return;
+    }
+
+    status("Signed in as " + profile.role + ". Loading website pages...");
+    await loadPages();
+}
+
+async function loadPages() {
+    status("Loading website pages...");
+
+    const {data, error} = await client
+        .from("website_pages")
+        .select("*")
+        .order("title");
+
+    if (error) {
+        status("Could not load pages: " + error.message);
+        return;
+    }
+
+    pages = data || [];
+    pageSelect.innerHTML = "";
+
+    if (!pages.length) {
+        pageSelect.innerHTML = '<option value="">No pages found</option>';
+        status("No pages are available yet.");
+        return;
+    }
+
+    pages.forEach(page => {
+        const option = document.createElement("option");
+        option.value = page.id;
+        option.textContent = page.title + (page.published ? " — Published" : " — Draft");
+        pageSelect.appendChild(option);
+    });
+
+    pageSelect.value = pages[0].id;
+    showSelectedPage();
+}
+
+function showSelectedPage() {
+    const selected = pages.find(page => page.id === pageSelect.value);
+
+    if (!selected) return;
+
+    currentPage = selected;
+
+    const content = selected.content || {};
+
+    pageTitle.value = selected.title || "";
+    heading.value = content.heading || "";
+    bodyText.value = content.body || "";
+    imageUrl.value = content.image_url || "";
+    published.checked = !!selected.published;
+
+    status("Editing: " + selected.title);
+}
+
+async function savePage() {
+    if (!currentPage) {
+        status("Select a page first.");
+        return;
+    }
+
+    saveBtn.disabled = true;
+    status("Saving changes...");
+
+    const content = {
+        heading: heading.value.trim(),
+        body: bodyText.value.trim(),
+        image_url: imageUrl.value.trim()
+    };
+
+    const {error} = await client
+        .from("website_pages")
+        .update({
+            title: pageTitle.value.trim(),
+            content: content,
+            published: published.checked,
+            updated_by: currentUser.id,
+            updated_at: new Date().toISOString()
+        })
+        .eq("id", currentPage.id);
+
+    saveBtn.disabled = false;
+
+    if (error) {
+        status("Save failed: " + error.message);
+        return;
+    }
+
+    status("Changes saved successfully.");
+    await loadPages();
+    pageSelect.value = currentPage.id;
+    showSelectedPage();
+}
+
+async function createPage() {
+    const title = document.getElementById("newTitle").value.trim();
+    const slug = document.getElementById("newSlug").value.trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9-]/g, "-")
+        .replace(/-+/g, "-")
+        .replace(/^-|-$/g, "");
+
+    const createStatus = document.getElementById("createStatus");
+
+    if (!title || !slug) {
+        createStatus.textContent = "Enter both a title and a page address.";
+        return;
+    }
+
+    createBtn.disabled = true;
+    createStatus.textContent = "Creating page...";
+
+    const {error} = await client
+        .from("website_pages")
+        .insert({
+            title: title,
+            slug: slug,
+            content: {
+                heading: title,
+                body: "",
+                image_url: ""
+            },
+            published: false,
+            updated_by: currentUser.id
+        });
+
+    createBtn.disabled = false;
+
+    if (error) {
+        createStatus.textContent = "Could not create page: " + error.message;
+        return;
+    }
+
+    document.getElementById("newTitle").value = "";
+    document.getElementById("newSlug").value = "";
+
+    createStatus.textContent = "Page created successfully as an unpublished draft.";
+    await loadPages();
+}
+
+pageSelect.addEventListener("change", showSelectedPage);
+saveBtn.addEventListener("click", savePage);
+createBtn.addEventListener("click", createPage);
+document.getElementById("reloadBtn").addEventListener("click", loadPages);
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await client.auth.signOut();
+    location.href = "login.html";
+});
+
+initialise();
+</script>
+
+</body>
+</html>
