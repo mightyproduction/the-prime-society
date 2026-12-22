@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Management | The Prime Society</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
+header{background:#080808;padding:20px;border-bottom:3px solid #e50914}
+main{max-width:750px;margin:25px auto;padding:15px}
+.panel{background:#1d1d1d;padding:20px;border-radius:10px;margin-bottom:18px}
+h2,h3{margin-top:0}
+h3{color:#ff3030}
+p{color:#bbb;line-height:1.5;font-size:14px}
+label{display:block;margin:14px 0 7px;color:#ddd;font-size:14px}
+input,select{width:100%;padding:13px;background:#101010;color:white;border:1px solid #444;border-radius:6px;font-size:15px}
+button{background:#e50914;color:white;border:0;border-radius:6px;padding:13px 18px;font-weight:bold;margin-top:17px;cursor:pointer}
+button:disabled{opacity:.5}
+.station{display:flex;align-items:center;gap:10px;margin:12px 0}
+.station input{width:auto}
+.station label{margin:0}
+.status{margin-top:15px;font-size:14px;overflow-wrap:anywhere}
+a{color:#ff5555}
+</style>
+</head>
+<body>
+<header>
+<h2>THE PRIME SOCIETY</h2>
+<p>Director & Manager — Staff Account Management</p>
+</header>
+
+<main>
+<section class="panel">
+<h3>Create Staff Account</h3>
+<p>Create authorised broadcaster and reporter accounts. Only management can create these accounts.</p>
+
+<label for="name">Full name</label>
+<input id="name" placeholder="Staff member's full name" autocomplete="name">
+
+<label for="email">Email address</label>
+<input id="email" type="email" placeholder="staff@example.com" autocomplete="email">
+
+<label for="phone">Phone number</label>
+<input id="phone" type="tel" placeholder="Phone number">
+
+<label for="role">Account type</label>
+<select id="role">
+<option value="broadcaster">Broadcaster</option>
+<option value="reporter">Reporter</option>
+</select>
+
+<label for="password">Initial password</label>
+<input id="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+
+<label>Assign station permissions</label>
+
+<div class="station">
+<input type="checkbox" id="mpr" value="mega_prime_radio">
+<label for="mpr">Mega Prime Radio</label>
+</div>
+
+<div class="station">
+<input type="checkbox" id="middle" value="middle_pace_radio">
+<label for="middle">Middle Pace Radio</label>
+</div>
+
+<div class="station">
+<input type="checkbox" id="tv" value="mega_prime_tv">
+<label for="tv">Mega Prime TV</label>
+</div>
+
+<button id="createBtn">Create Staff Account</button>
+<p class="status" id="status">Checking management access...</p>
+</section>
+
+<section class="panel">
+<h3>Account Management</h3>
+<p>New accounts are created through the secure management function. Account suspension, password resets and staff editing will be connected in the next update.</p>
+<a href="management.html">Return to Management Dashboard</a>
+</section>
+</main>
+
+<script>
+const db=window.supabaseClient;
+const statusBox=document.getElementById("status");
+const createBtn=document.getElementById("createBtn");
+
+let currentUser=null;
+
+function message(text){
+ statusBox.textContent=text;
+}
+
+async function initialise(){
+ if(!db){
+  message("Supabase configuration is missing.");
+  return;
+ }
+
+ const {data,error}=await db.auth.getSession();
+
+ if(error||!data.session){
+  location.href="login.html";
+  return;
+ }
+
+ currentUser=data.session.user;
+
+ const {data:profile,error:profileError}=await db
+  .from("profiles")
+  .select("role,active")
+  .eq("id",currentUser.id)
+  .single();
+
+ if(profileError||!profile||!profile.active||
+    !["director","manager"].includes(profile.role)){
+  await db.auth.signOut();
+  location.href="login.html";
+  return;
+ }
+
+ message("Management access verified. You can create staff accounts.");
+}
+
+async function createStaff(){
+ const full_name=document.getElementById("name").value.trim();
+ const email=document.getElementById("email").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const password=document.getElementById("password").value;
+ const role=document.getElementById("role").value;
+
+ const stations=[
+  ...document.querySelectorAll(".station input:checked")
+ ].map(input=>input.value);
+
+ if(!full_name||!email||!password){
+  message("Enter the name, email and initial password.");
+  return;
+ }
+
+ if(password.length<8){
+  message("Password must contain at least 8 characters.");
+  return;
+ }
+
+ if(stations.length===0){
+  message("Select at least one station.");
+  return;
+ }
+
+ createBtn.disabled=true;
+ message("Creating account securely...");
+
+ try{
+  const {data,error}=await db.functions.invoke("super-responder",{
+   body:{
+    full_name,
+    email,
+    password,
+    role,
+    phone,
+    stations
+   }
+  });
+
+  if(error){
+   let details=error.message;
+   try{
+    const result=await error.context.json();
+    details=result.error||details;
+   }catch(e){}
+   throw new Error(details);
+  }
+
+  if(!data||!data.success){
+   throw new Error(data?.error||"Account creation failed.");
+  }
+
+  message("SUCCESS: "+data.message+" Staff member: "+data.staff.full_name);
+
+  document.getElementById("name").value="";
+  document.getElementById("email").value="";
+  document.getElementById("phone").value="";
+  document.getElementById("password").value="";
+  document.querySelectorAll(".station input").forEach(x=>x.checked=false);
+
+ }catch(error){
+  message("ERROR: "+error.message);
+ }finally{
+  createBtn.disabled=false;
+ }
+}
+
+createBtn.addEventListener("click",createStaff);
+initialise();
+</script>
+</body>
+</html>
