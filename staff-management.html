@@ -3,200 +3,324 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Staff Management | The Prime Society</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="supabase-config.js"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101010;color:white;font-family:Arial,sans-serif}
-header{background:#080808;padding:20px;border-bottom:3px solid #e50914}
-main{max-width:750px;margin:25px auto;padding:15px}
-.panel{background:#1d1d1d;padding:20px;border-radius:10px;margin-bottom:18px}
-h2,h3{margin-top:0}
-h3{color:#ff3030}
-p{color:#bbb;line-height:1.5;font-size:14px}
-label{display:block;margin:14px 0 7px;color:#ddd;font-size:14px}
-input,select{width:100%;padding:13px;background:#101010;color:white;border:1px solid #444;border-radius:6px;font-size:15px}
-button{background:#e50914;color:white;border:0;border-radius:6px;padding:13px 18px;font-weight:bold;margin-top:17px;cursor:pointer}
-button:disabled{opacity:.5}
-.station{display:flex;align-items:center;gap:10px;margin:12px 0}
-.station input{width:auto}
-.station label{margin:0}
-.status{margin-top:15px;font-size:14px;overflow-wrap:anywhere}
-a{color:#ff5555}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f3f3f3;color:#171717}
+header{background:#111;color:white;padding:20px;border-bottom:5px solid #c40000}
+header h1{font-size:23px}
+header p{color:#ccc;margin-top:7px}
+main{max-width:1000px;margin:auto;padding:20px 14px}
+.panel{background:white;padding:22px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
+h2{font-size:20px;margin-bottom:15px}
+label{display:block;font-weight:bold;font-size:14px;margin:14px 0 7px}
+input,select{width:100%;padding:13px;border:1px solid #ccc;border-radius:7px;font-size:15px;background:white}
+button,.link{display:inline-block;border:0;border-radius:7px;background:#c40000;color:white;padding:13px 17px;font-weight:bold;font-size:14px;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.6}
+.secondary{background:#222}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.staff-card{border:1px solid #ddd;border-left:4px solid #c40000;padding:16px;border-radius:8px;margin-top:12px}
+.staff-card h3{margin-bottom:8px}
+.staff-card p{font-size:13px;color:#555;line-height:1.6}
+.tag{display:inline-block;background:#eee;padding:5px 9px;border-radius:20px;font-size:11px;margin:7px 4px 0 0}
+.message{font-size:14px;line-height:1.6;margin-top:13px}
+.error{color:#b00000}
+.success{color:#087b36}
+.muted{color:#666;font-size:13px;line-height:1.6}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-top:10px}
+.check{display:flex;align-items:center;gap:9px;padding:11px;background:#f5f5f5;border-radius:7px}
+.check input{width:auto}
+footer{text-align:center;background:#111;color:white;padding:18px;margin-top:25px;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
-<h2>THE PRIME SOCIETY</h2>
-<p>Director & Manager — Staff Account Management</p>
+<h1>THE PRIME SOCIETY</h1>
+<p>Staff Management — Restricted Access</p>
 </header>
 
 <main>
+
 <section class="panel">
-<h3>Create Staff Account</h3>
-<p>Create authorised broadcaster and reporter accounts. Only management can create these accounts.</p>
+<h2 id="welcome">Verifying management access...</h2>
+<p class="muted">Create and view authorised broadcasters and field reporters.</p>
+<div class="actions">
+<a class="link secondary" href="management.html">Back to Dashboard</a>
+<button type="button" class="secondary" id="logout">Sign Out</button>
+</div>
+<div id="accessMessage" class="message"></div>
+</section>
 
-<label for="name">Full name</label>
-<input id="name" placeholder="Staff member's full name" autocomplete="name">
+<section class="panel">
+<h2>Create Staff Account</h2>
+<p class="muted">Management creates accounts. There is no public staff registration.</p>
 
-<label for="email">Email address</label>
-<input id="email" type="email" placeholder="staff@example.com" autocomplete="email">
+<form id="staffForm">
 
-<label for="phone">Phone number</label>
-<input id="phone" type="tel" placeholder="Phone number">
+<div class="form-grid">
+<div>
+<label for="fullName">Full Name</label>
+<input id="fullName" required maxlength="100" placeholder="Staff member's name">
+</div>
 
-<label for="role">Account type</label>
-<select id="role">
+<div>
+<label for="email">Email Address</label>
+<input id="email" type="email" required placeholder="name@example.com">
+</div>
+
+<div>
+<label for="phone">Phone Number</label>
+<input id="phone" type="tel" placeholder="Optional phone number">
+</div>
+
+<div>
+<label for="password">Initial Password</label>
+<input id="password" type="password" required minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+</div>
+</div>
+
+<label for="role">Staff Category</label>
+<select id="role" required>
+<option value="">Choose staff category</option>
 <option value="broadcaster">Broadcaster</option>
-<option value="reporter">Reporter</option>
+<option value="reporter">Field Reporter</option>
 </select>
 
-<label for="password">Initial password</label>
-<input id="password" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
-
-<label>Assign station permissions</label>
-
-<div class="station">
-<input type="checkbox" id="mpr" value="mega_prime_radio">
-<label for="mpr">Mega Prime Radio</label>
+<label>Assign Station Access</label>
+<p class="muted">Choose one or more stations. The assignments determine which stations the staff member is authorised to access.</p>
+<div id="stationChoices" class="checks">
+<p class="muted">Loading station list...</p>
 </div>
 
-<div class="station">
-<input type="checkbox" id="middle" value="middle_pace_radio">
-<label for="middle">Middle Pace Radio</label>
+<div class="actions">
+<button id="createButton" type="submit">Create Staff Account</button>
 </div>
 
-<div class="station">
-<input type="checkbox" id="tv" value="mega_prime_tv">
-<label for="tv">Mega Prime TV</label>
-</div>
-
-<button id="createBtn">Create Staff Account</button>
-<p class="status" id="status">Checking management access...</p>
+<div id="formMessage" class="message"></div>
+</form>
 </section>
 
 <section class="panel">
-<h3>Account Management</h3>
-<p>New accounts are created through the secure management function. Account suspension, password resets and staff editing will be connected in the next update.</p>
-<a href="management.html">Return to Management Dashboard</a>
+<h2>Registered Broadcasters & Reporters</h2>
+<p class="muted">This list is loaded directly from the Supabase profiles database.</p>
+<div class="actions">
+<button type="button" id="refresh" class="secondary">Refresh Staff List</button>
+</div>
+<div id="staffList" style="margin-top:15px">
+<p class="muted">Loading staff records...</p>
+</div>
+<div id="listMessage" class="message"></div>
 </section>
+
 </main>
 
+<footer>THE PRIME SOCIETY — Staff Administration</footer>
+
 <script>
-const db=window.supabaseClient;
-const statusBox=document.getElementById("status");
-const createBtn=document.getElementById("createBtn");
+(function(){
+"use strict";
 
-let currentUser=null;
+const db = window.supabaseClient;
+const form = document.getElementById("staffForm");
+const formMessage = document.getElementById("formMessage");
+const staffList = document.getElementById("staffList");
+const stationChoices = document.getElementById("stationChoices");
+const createButton = document.getElementById("createButton");
 
-function message(text){
- statusBox.textContent=text;
+let allowedStations = [];
+
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c];
+ });
 }
 
-async function initialise(){
+function message(element,text,type){
+ element.textContent=text;
+ element.className="message "+(type || "");
+}
+
+async function verifyManagement(){
  if(!db){
-  message("Supabase configuration is missing.");
-  return;
+  message(document.getElementById("accessMessage"),
+   "Supabase configuration is missing.","error");
+  return false;
  }
 
- const {data,error}=await db.auth.getSession();
+ const {data:{session},error:sessionError}=await db.auth.getSession();
 
- if(error||!data.session){
-  location.href="login.html";
-  return;
+ if(sessionError || !session){
+  window.location.replace("login.html");
+  return false;
  }
 
- currentUser=data.session.user;
-
- const {data:profile,error:profileError}=await db
+ const {data:profile,error}=await db
   .from("profiles")
-  .select("role,active")
-  .eq("id",currentUser.id)
+  .select("full_name,role,active")
+  .eq("id",session.user.id)
   .single();
 
- if(profileError||!profile||!profile.active||
+ if(error || !profile || profile.active!==true ||
     !["director","manager"].includes(profile.role)){
   await db.auth.signOut();
-  location.href="login.html";
-  return;
+  window.location.replace("login.html");
+  return false;
  }
 
- message("Management access verified. You can create staff accounts.");
+ document.getElementById("welcome").textContent=
+  "Welcome, "+(profile.full_name || "Management");
+
+ return true;
 }
 
-async function createStaff(){
- const full_name=document.getElementById("name").value.trim();
- const email=document.getElementById("email").value.trim();
- const phone=document.getElementById("phone").value.trim();
- const password=document.getElementById("password").value;
+async function loadStations(){
+ const result=await db
+  .from("station_settings")
+  .select("station,station_name");
+
+ if(result.error){
+  stationChoices.textContent="Could not load stations: "+result.error.message;
+  return;
+ }
+
+ allowedStations=result.data || [];
+
+ if(!allowedStations.length){
+  stationChoices.textContent="No stations have been configured.";
+  return;
+ }
+
+ stationChoices.innerHTML=allowedStations.map((station,index)=>`
+  <label class="check">
+   <input type="checkbox" name="stations"
+    value="${escapeHTML(station.station)}">
+   <span>${escapeHTML(station.station_name || station.station)}</span>
+  </label>
+ `).join("");
+}
+
+async function loadStaff(){
+ staffList.innerHTML='<p class="muted">Loading staff records...</p>';
+ message(document.getElementById("listMessage"),"");
+
+ const {data,error}=await db
+  .from("profiles")
+  .select("id,full_name,role,stations,phone,active,created_at")
+  .in("role",["broadcaster","reporter"])
+  .order("created_at",{ascending:false});
+
+ if(error){
+  staffList.innerHTML="";
+  message(document.getElementById("listMessage"),
+   "Could not retrieve staff records: "+error.message,"error");
+  return;
+ }
+
+ if(!data || data.length===0){
+  staffList.innerHTML='<p class="muted">No broadcaster or reporter accounts have been created yet.</p>';
+  return;
+ }
+
+ staffList.innerHTML=data.map(person=>{
+  const names=(person.stations || []).map(code=>{
+   const found=allowedStations.find(s=>s.station===code);
+   return found ? found.station_name : code;
+  });
+
+  return `
+   <article class="staff-card">
+    <h3>${escapeHTML(person.full_name)}</h3>
+    <p>Category: ${escapeHTML(person.role)}</p>
+    <p>Phone: ${escapeHTML(person.phone || "Not provided")}</p>
+    <p>Account: ${person.active ? "Active" : "Inactive"}</p>
+    <p>Assigned stations:</p>
+    <div>${names.length ? names.map(n=>
+     '<span class="tag">'+escapeHTML(n)+'</span>').join("")
+     : '<span class="tag">No station assigned</span>'}</div>
+   </article>
+  `;
+ }).join("");
+}
+
+form.addEventListener("submit",async function(event){
+ event.preventDefault();
+ formMessage.textContent="";
+
+ const selectedStations=Array.from(
+  document.querySelectorAll('input[name="stations"]:checked')
+ ).map(input=>input.value);
+
  const role=document.getElementById("role").value;
 
- const stations=[
-  ...document.querySelectorAll(".station input:checked")
- ].map(input=>input.value);
-
- if(!full_name||!email||!password){
-  message("Enter the name, email and initial password.");
+ if(!role){
+  message(formMessage,"Please choose a staff category.","error");
   return;
  }
 
- if(password.length<8){
-  message("Password must contain at least 8 characters.");
+ if(!selectedStations.length){
+  message(formMessage,"Please assign at least one station.","error");
   return;
  }
 
- if(stations.length===0){
-  message("Select at least one station.");
-  return;
- }
+ const payload={
+  full_name:document.getElementById("fullName").value.trim(),
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value,
+  phone:document.getElementById("phone").value.trim(),
+  role:role,
+  stations:selectedStations
+ };
 
- createBtn.disabled=true;
- message("Creating account securely...");
+ createButton.disabled=true;
+ createButton.textContent="Creating Account...";
 
  try{
   const {data,error}=await db.functions.invoke("super-responder",{
-   body:{
-    full_name,
-    email,
-    password,
-    role,
-    phone,
-    stations
-   }
+   body:payload
   });
 
-  if(error){
-   let details=error.message;
-   try{
-    const result=await error.context.json();
-    details=result.error||details;
-   }catch(e){}
-   throw new Error(details);
+  if(error) throw error;
+
+  if(data && data.error){
+   throw new Error(data.error);
   }
 
-  if(!data||!data.success){
-   throw new Error(data?.error||"Account creation failed.");
-  }
+  message(formMessage,
+   "Account created successfully for "+payload.full_name+".","success");
 
-  message("SUCCESS: "+data.message+" Staff member: "+data.staff.full_name);
-
-  document.getElementById("name").value="";
-  document.getElementById("email").value="";
-  document.getElementById("phone").value="";
-  document.getElementById("password").value="";
-  document.querySelectorAll(".station input").forEach(x=>x.checked=false);
+  form.reset();
+  await loadStaff();
 
  }catch(error){
-  message("ERROR: "+error.message);
+  message(formMessage,
+   error.message || "Account creation failed. Please try again.","error");
  }finally{
-  createBtn.disabled=false;
+  createButton.disabled=false;
+  createButton.textContent="Create Staff Account";
  }
-}
+});
 
-createBtn.addEventListener("click",createStaff);
-initialise();
+document.getElementById("refresh").addEventListener("click",loadStaff);
+
+document.getElementById("logout").addEventListener("click",async function(){
+ await db.auth.signOut();
+ window.location.replace("login.html");
+});
+
+(async function(){
+ const authorised=await verifyManagement();
+ if(!authorised) return;
+ await loadStations();
+ await loadStaff();
+})();
+
+})();
 </script>
+
 </body>
 </html>
