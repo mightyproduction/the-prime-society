@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Prime Society</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f4f4f4;color:#171717}
+header{background:#111;color:white;padding:22px 15px;text-align:center;border-bottom:5px solid #d50000}
+header h1{font-size:28px}
+header p{color:#ccc;margin-top:7px}
+nav{display:flex;flex-wrap:wrap;justify-content:center;background:#c40000;gap:5px;padding:10px}
+nav a{color:white;text-decoration:none;padding:10px;font-weight:bold}
+.hero{background:linear-gradient(135deg,#111,#850000);color:white;text-align:center;padding:40px 18px}
+.hero h2{font-size:32px;margin-bottom:12px}
+.hero p{line-height:1.6}
+main{max-width:1100px;margin:auto;padding:20px 14px}
+h2{margin-bottom:16px}
+.stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.station{background:white;border-radius:15px;overflow:hidden;box-shadow:0 3px 12px #0002}
+.station-top{background:#171717;color:white;padding:25px 15px;text-align:center;border-bottom:4px solid #d00000}
+.station-top h3{font-size:23px}
+.station-top p{margin-top:8px;color:#ddd}
+.station-body{padding:18px}
+.status{display:inline-block;background:#eee;color:#555;border-radius:20px;padding:6px 12px;font-size:12px;margin-bottom:14px}
+button,.btn{display:block;width:100%;border:0;border-radius:8px;background:#c40000;color:white;padding:14px;font-size:16px;font-weight:bold;cursor:pointer;text-align:center;text-decoration:none}
+button:hover,.btn:hover{background:#940000}
+audio,video{width:100%;margin-top:12px}
+.section{background:white;border-radius:12px;padding:20px;margin-top:22px}
+footer{background:#111;color:white;text-align:center;padding:22px;margin-top:25px}
+.small{font-size:13px;color:#666;line-height:1.5}
+@media(max-width:500px){
+header h1{font-size:23px}
+.hero h2{font-size:26px}
+nav a{font-size:13px;padding:8px}
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>THE PRIME SOCIETY</h1>
+<p>Radio • Television • Entertainment</p>
+</header>
+
+<nav>
+<a href="#home">Home</a>
+<a href="#stations">Stations</a>
+<a href="#about">About Us</a>
+<a href="#officials">Officials' Portal</a>
+</nav>
+
+<section class="hero" id="home">
+<h2>Welcome to The Prime Society</h2>
+<p>Your home of news, music, entertainment and live broadcasting.</p>
+</section>
+
+<main>
+<section id="stations">
+<h2>Our Broadcasting Stations</h2>
+
+<div class="stations">
+
+<article class="station">
+<div class="station-top">
+<h3>🎙️ Mega Prime Radio</h3>
+<p>News and Entertainment</p>
+</div>
+<div class="station-body">
+<span class="status" id="mega-status">Stream not configured</span>
+<button onclick="openStream('mega')">▶ Listen Live</button>
+<audio id="mega-player" controls hidden></audio>
+</div>
+</article>
+
+<article class="station">
+<div class="station-top">
+<h3>🎵 Middle Pace Radio</h3>
+<p>Music and Entertainment</p>
+</div>
+<div class="station-body">
+<span class="status" id="middle-status">Stream not configured</span>
+<button onclick="openStream('middle')">▶ Listen Live</button>
+<audio id="middle-player" controls hidden></audio>
+</div>
+</article>
+
+<article class="station">
+<div class="station-top">
+<h3>📺 Mega Prime TV</h3>
+<p>Television and Live Events</p>
+</div>
+<div class="station-body">
+<span class="status" id="tv-status">Stream not configured</span>
+<button onclick="openStream('tv')">▶ Watch Live</button>
+<video id="tv-player" controls playsinline hidden></video>
+</div>
+</article>
+
+</div>
+</section>
+
+<section class="section" id="about">
+<h2>About The Prime Society</h2>
+<p>The Prime Society is a broadcasting organisation operating Mega Prime Radio, Middle Pace Radio and Mega Prime TV.</p>
+</section>
+
+<section class="section" id="officials">
+<h2>Officials' Portal</h2>
+<p>Restricted access for authorised management, broadcasters and reporters.</p>
+<p class="small">Management login will be available after the account system is connected.</p>
+</section>
+
+</main>
+
+<footer>
+<strong>THE PRIME SOCIETY</strong>
+<p>© 2026 The Prime Society</p>
+</footer>
+
+<script>
+const streams={
+mega:"",
+middle:"",
+tv:""
+};
+
+function openStream(station){
+const player=document.getElementById(station+"-player");
+const status=document.getElementById(station+"-status");
+
+if(!streams[station]){
+status.textContent="Broadcast not yet connected";
+alert("This station's live stream has not yet been connected.");
+return;
+}
+
+document.querySelectorAll("audio,video").forEach(p=>{
+if(p!==player)p.pause();
+});
+
+player.hidden=false;
+player.src=streams[station];
+player.play().then(()=>{
+status.textContent="Playing";
+}).catch(()=>{
+status.textContent="Press play to start";
+});
+}
+</script>
+
+</body>
+</html>
